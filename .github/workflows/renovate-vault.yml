@@ -60,6 +60,10 @@ env:
   # Specify what Renovate version to use (this is separate from the github-action version)
   RENOVATE_VERSION: "45.20.4"
   RENOVATE_ALLOWED_UNSAFE_EXECUTIONS: '["goGenerate"]'
+  RENOVATE_ALLOWED_COMMANDS: >-
+    ["^containerbase-cli install tool gh$",
+     "^gh extension install github/gh-aw || gh extension upgrade gh-aw$",
+     "^gh aw compile --validate \\.github/workflows/[A-Za-z0-9._-]+\\.md$"]
   RENOVATE_CACHE_DIR: /tmp/renovate/cache
   # Repository taken from variable to keep configuration file generic
   RENOVATE_REPOSITORIES: ${{ github.repository }}

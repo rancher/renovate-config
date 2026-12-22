@@ -879,12 +879,6 @@
       "enabled": false
     },
     {
-      "description": "Exclude github/gh-aw-actions from automated updates",
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["github/gh-aw-actions", "github/gh-aw-actions/**"],
-      "enabled": false
-    },
-    {
       "description": "Group non-Go BCI image updates",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
@@ -1276,6 +1270,34 @@
       "description": "Label major updates so they are easy to find",
       "matchUpdateTypes": ["major"],
       "addLabels": ["dependency/major"]
+    },
+    {
+      "description": "GitHub Actions in gh-aw lock files are regenerated with 'gh aw compile' (never edited directly), in a dedicated PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/*.lock.yml",
+        ".github/workflows/*.lock.yaml"
+      ],
+      "groupName": "agentic workflows",
+      "branchTopic": "agentic-workflows",
+      "additionalBranchPrefix": "",
+      "separateMajorMinor": false,
+      "postUpgradeTasks": {
+        "commands": [
+          "containerbase-cli install tool gh",
+          "gh extension install github/gh-aw || gh extension upgrade gh-aw",
+          "gh aw compile --validate {{{replace '\\.lock\\.ya?ml$' '.md' packageFile}}}"
+        ],
+        "fileFilters": [
+          ".github/**",
+          ".github/workflows/*.lock.yml",
+          ".github/workflows/*.lock.yaml",
+          ".github/workflows/*.md"
+        ],
+        "executionMode": "update"
+      }
     }
   ]
 }
