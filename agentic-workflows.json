@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+    {
+      "description": "GitHub Actions in gh-aw lock files are regenerated with 'gh aw compile' (never edited directly), in a dedicated PR",
+      "matchManagers": ["github-actions"],
+      "matchFileNames": [
+        ".github/workflows/*.lock.yml",
+        ".github/workflows/*.lock.yaml"
+      ],
+      "groupName": "agentic workflows",
+      "branchTopic": "agentic-workflows",
+      "additionalBranchPrefix": "",
+      "separateMajorMinor": false,
+      "postUpgradeTasks": {
+        "commands": [
+          "command -v gh >/dev/null 2>&1 || (curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg && echo \"deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main\" > /etc/apt/sources.list.d/github-cli.list && apt-get update)",
+          "apt-get install -y gh",
+          "gh extension install github/gh-aw || gh extension upgrade gh-aw",
+          "gh aw compile --validate {{{replace '\\.lock\\.ya?ml$' '.md' packageFile}}}"
+        ],
+        "fileFilters": [
+          ".github/workflows/*.lock.yml",
+          ".github/workflows/*.lock.yaml",
+          ".github/workflows/*.md"
+        ],
+        "executionMode": "update"
+      }
+    }
+  ]
+}
